@@ -4,8 +4,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { errorMessage, fieldErrors } from '../api/errors';
-import type { ProjectInput } from '../api/services/projects';
-import type { UploadImage } from '../api/upload';
+import type { ProjectInput } from '../interfaces/project';
 import { Icon } from '../components/Icon';
 import { InputCard, OptionGroup, SelectCard } from '../components/forms';
 import { FormLayout } from '../components/layout';
@@ -13,9 +12,8 @@ import { DateSheet, Sheet, SheetOption } from '../components/sheets';
 import { AppText, Card, GroupTile, PressableScale, ProjectLogo } from '../components/ui';
 import { groupById, GROUPS } from '../data/groups';
 import { PRIORITY_OPTIONS, STATUS_OPTIONS } from '../data/options';
-import type { GroupId, Priority, Project, TaskStatus } from '../data/types';
+import type { GroupId, Priority, Project, TaskStatus } from '../interfaces/models';
 import { useSaveProject } from '../query/useActions';
-import { showToast } from '../store/toast';
 import { colors, s } from '../theme';
 import { addDays, formatLong, today } from '../utils/date';
 import { useSubmitLock } from '../utils/hooks';
@@ -36,14 +34,11 @@ export function ProjectForm({ project, initialGroup }: { project?: Project; init
   const [status, setStatus] = useState<TaskStatus>(project?.status ?? 'todo');
   const [priority, setPriority] = useState<Priority>(project?.priority ?? 'medium');
   const [coverColor, setCoverColor] = useState(project?.coverColor ?? null);
-  /** A newly picked image, `null` once removed, `undefined` while unchanged. */
-  const [cover, setCover] = useState<UploadImage | null>();
   const [picker, setPicker] = useState<'group' | 'start' | 'due' | null>(null);
   const [nameMissing, setNameMissing] = useState(false);
 
   const close = () => setPicker(null);
   const server = fieldErrors(save.error);
-  const shownCover = cover === undefined ? (project?.coverImage ?? null) : (cover?.uri ?? null);
 
 
   const submit = () => {
@@ -53,8 +48,7 @@ export function ProjectForm({ project, initialGroup }: { project?: Project; init
     };
     once(async () => {
       try {
-        const { project: saved, coverError } = await save.mutateAsync({ id: project?.id, input, cover });
-        if (coverError) showToast(`Project saved, but the image was not: ${errorMessage(coverError)}`);
+        const saved = await save.mutateAsync({ id: project?.id, input });
         if (project) router.back();
         else router.replace({ pathname: '/project/[id]', params: { id: saved.id } });
       } catch {
@@ -118,20 +112,11 @@ export function ProjectForm({ project, initialGroup }: { project?: Project; init
       <OptionGroup label="Status" options={STATUS_OPTIONS} value={status} onChange={setStatus} />
 
       <Card style={styles.logo}>
-        <ProjectLogo project={{ coverImage: shownCover, coverColor, groupId }} size={44} />
+        <ProjectLogo project={{ coverColor, groupId }} size={44} />
         <AppText size={14} weight="semibold" style={styles.logoName} numberOfLines={2}>{name || 'Project logo'}</AppText>
-        {!!shownCover && (
-          <PressableScale accessibilityLabel="Remove logo" hitSlop={8} style={styles.remove}
-            onPress={() => setCover(project?.coverImage ? null : undefined)}>
-            <Icon name="trash" size={s(16)} color={colors.danger} />
-          </PressableScale>
-        )}
-        <PressableScale style={styles.change}>
-          <AppText size={11} color={colors.primary}>Change Logo</AppText>
-        </PressableScale>
       </Card>
       <View>
-        <AppText size={11} color={colors.muted} style={styles.label}>Logo colour (used without an image)</AppText>
+        <AppText size={11} color={colors.muted} style={styles.label}>Logo colour</AppText>
         <View style={styles.swatches}>
           {[null, ...COLORS].map((color) => (
             <PressableScale key={color ?? 'none'} accessibilityLabel={color ? `Colour ${color}` : 'No colour'}
@@ -157,8 +142,6 @@ const styles = StyleSheet.create({
   dateIcon: { marginLeft: s(1) },
   logo: { height: s(63), flexDirection: 'row', alignItems: 'center', paddingHorizontal: s(16) },
   logoName: { flex: 1, marginHorizontal: s(8) },
-  remove: { marginRight: s(10) },
-  change: { width: s(104), height: s(31), borderRadius: s(9), backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
   label: { marginBottom: s(8) },
   swatches: { flexDirection: 'row', gap: s(12) },
   swatch: { width: s(32), height: s(32), borderRadius: s(16), alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.white },

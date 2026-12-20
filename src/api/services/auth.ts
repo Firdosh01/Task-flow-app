@@ -1,8 +1,5 @@
-import type { User } from "../../data/types";
-import { post, type Tokens } from "../client";
-
-export type AuthResult = Tokens & { user: User };
-type Message = { message: string };
+import type { AuthResult, Message } from "../../interfaces/user";
+import { post } from "../client";
 
 const open = { public: true };
 

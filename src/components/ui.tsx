@@ -29,7 +29,7 @@ import Svg, { Circle, Path } from "react-native-svg";
 
 import { errorMessage } from "../api/errors";
 import { groupById } from "../data/groups";
-import type { GroupId, ProjectSummary, Task, TaskStatus } from "../data/types";
+import type { GroupId, ProjectSummary, Task, TaskStatus } from "../interfaces/models";
 import { useSettings } from "../store/settings";
 import { colors, fonts, radius, s, shadows } from "../theme";
 import { dayOfMonth, formatTime, shortMonth, today } from "../utils/date";
@@ -334,7 +334,7 @@ export function Avatar({
   profile,
   size,
 }: {
-  profile: { name: string; avatar?: string | null };
+  profile: { name: string };
   size: number;
 }) {
   const box = { width: s(size), height: s(size), borderRadius: s(size / 2) };
@@ -362,13 +362,11 @@ export function Avatar({
 }
 
 type LogoProps = {
-  project: { groupId: GroupId } & Partial<
-    Pick<ProjectSummary, "coverImage" | "coverColor">
-  >;
+  project: { groupId: GroupId } & Partial<Pick<ProjectSummary, "coverColor">>;
   size?: number;
 };
 
-/** The uploaded cover, or the group icon (on the project's colour when it has one). */
+/** The group icon (on the project's colour when it has one). */
 export function ProjectLogo({ project, size = 44 }: LogoProps) {
   const round = { width: s(size), height: s(size), borderRadius: s(size / 2) };
 

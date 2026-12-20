@@ -1,4 +1,4 @@
-import type { Priority, TaskStatus } from './types';
+import type { Priority, TaskStatus } from '../interfaces/models';
 
 export const PRIORITY_OPTIONS: { value: Priority; label: string }[] = [
   { value: 'low', label: 'Low' },

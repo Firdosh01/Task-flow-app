@@ -31,7 +31,6 @@ export const queryClient = new QueryClient({
   },
 });
 
-// React Native has no window focus events, so refetch stale data when the app returns.
 if (Platform.OS !== "web") {
   AppState.addEventListener("change", (state) =>
     focusManager.setFocused(state === "active"),

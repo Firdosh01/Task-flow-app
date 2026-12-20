@@ -438,7 +438,6 @@ const timeGridStyles = StyleSheet.create({
   },
 });
 
-/** Picks one of the user's active projects. */
 export function ProjectSheet({
   visible,
   selected,

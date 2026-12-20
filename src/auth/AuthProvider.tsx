@@ -3,13 +3,14 @@ import { createContext, type ReactNode, useCallback, useContext, useEffect, useM
 
 import { getRefreshToken, restoreSession, setSession, setSessionExpiredHandler, settleRefresh } from '../api/client';
 import * as authApi from '../api/services/auth';
+import type { AuthResult } from '../interfaces/user';
 import { keys } from '../query/keys';
 import { showToast } from '../store/toast';
 
 type Auth = {
   status: 'loading' | 'signedIn' | 'signedOut';
   /** Stores the tokens returned by register or login. */
-  start: (result: authApi.AuthResult) => Promise<void>;
+  start: (result: AuthResult) => Promise<void>;
   /** Signs this device out on the server, then forgets everything locally. */
   signOut: () => Promise<void>;
   /** Forgets the session locally, for when the server has already ended it. */
@@ -37,7 +38,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [reset]);
 
   const start = useCallback(
-    async ({ user, accessToken, refreshToken }: authApi.AuthResult) => {
+    async ({ user, accessToken, refreshToken }: AuthResult) => {
       await setSession({ accessToken, refreshToken });
       queryClient.clear();
       queryClient.setQueryData(keys.me, user);

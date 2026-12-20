@@ -7,7 +7,8 @@ import {
 
 import { API_URL, deviceTimezone } from "./config";
 import { ApiError, toApiError } from "./errors";
-import { loadSession, saveSession, type Session } from "./tokenStorage";
+import type { Envelope, Meta, Page, Session, Tokens } from "../interfaces/api";
+import { loadSession, saveSession } from "./tokenStorage";
 
 declare module "axios" {
   interface AxiosRequestConfig {
@@ -17,19 +18,6 @@ declare module "axios" {
     sentToken?: string;
   }
 }
-
-export type Tokens = {
-  accessToken: string;
-  refreshToken: string;
-  expiresIn: number;
-};
-export type Meta = {
-  page: number;
-  limit: number;
-  total: number;
-  totalPages: number;
-};
-export type Envelope<T, M = Meta> = { success: boolean; data: T; meta?: M };
 
 export const http = create({ baseURL: API_URL, timeout: 15_000 });
 
@@ -147,8 +135,6 @@ export async function request<T, M = Meta>(
     throw toApiError(error);
   }
 }
-
-export type Page<T, M = Meta> = { items: T[]; meta: M };
 
 /** A paginated GET. Tolerates a missing list or meta rather than crashing a screen. */
 export async function getPage<T, M extends Meta = Meta>(

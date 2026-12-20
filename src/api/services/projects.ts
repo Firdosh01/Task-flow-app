@@ -1,42 +1,9 @@
+import type { Project, ProjectDetailStats } from "../../interfaces/models";
 import type {
-  GroupId,
-  Priority,
-  Project,
-  ProjectDetailStats,
-  TaskStatus,
-} from "../../data/types";
-import { del, get, getPage, patch, post, put } from "../client";
-import { imageForm, uploadConfig, type UploadImage } from "../upload";
-
-export type ProjectInput = {
-  name: string;
-  description?: string;
-  groupId?: GroupId;
-  coverColor?: string | null;
-  startDate: string;
-  dueDate: string;
-  status?: TaskStatus;
-  priority?: Priority;
-};
-
-export type ProjectSort =
-  | "createdAt"
-  | "updatedAt"
-  | "name"
-  | "startDate"
-  | "dueDate"
-  | "priority";
-
-export type ProjectQuery = {
-  page?: number;
-  limit?: number;
-  q?: string;
-  groupId?: GroupId;
-  status?: TaskStatus;
-  priority?: Priority;
-  archived?: "false" | "true" | "all";
-  sort?: ProjectSort | `-${ProjectSort}`;
-};
+  ProjectInput,
+  ProjectQuery,
+} from "../../interfaces/project";
+import { del, get, getPage, patch, post } from "../client";
 
 const NO_STATS = {
   total: 0,
@@ -73,11 +40,3 @@ export const setProjectArchived = (id: string, archived: boolean) =>
 
 export const getProjectStats = (id: string) =>
   get<ProjectDetailStats>(`/projects/${id}/stats`);
-
-export const uploadProjectCover = async (id: string, image: UploadImage) =>
-  one(
-    put<Project>(`/projects/${id}/cover`, await imageForm(image), uploadConfig),
-  );
-
-export const removeProjectCover = (id: string) =>
-  one(del<Project>(`/projects/${id}/cover`));

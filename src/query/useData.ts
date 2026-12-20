@@ -4,30 +4,23 @@ import {
   useQuery,
 } from "@tanstack/react-query";
 
-import type { Meta, Page } from "../api/client";
 import { getDashboard } from "../api/services/dashboard";
 import { getHealth } from "../api/services/health";
 import {
   getProject,
   getProjectStats,
   listProjects,
-  type ProjectQuery,
 } from "../api/services/projects";
-import {
-  type CalendarQuery,
-  getCalendar,
-  getTask,
-  listTasks,
-  type TaskQuery,
-  type TaskView,
-} from "../api/services/tasks";
+import { getCalendar, getTask, listTasks } from "../api/services/tasks";
 import { getMe } from "../api/services/user";
+import type { Meta, Page } from "../interfaces/api";
+import type { ProjectQuery } from "../interfaces/project";
+import type { CalendarQuery, TaskQuery, TaskView } from "../interfaces/task";
 import { keys } from "./keys";
 
 const nextPage = <T>({ meta }: Page<T, Meta>) =>
   meta.page < meta.totalPages ? meta.page + 1 : undefined;
 const flatten = <T>(data: { pages: Page<T, Meta>[] }) => {
-  // Items can shift between pages while paging, so drop repeats.
   const seen = new Map<string, T>();
   for (const page of data.pages)
     for (const item of page.items) seen.set((item as { id: string }).id, item);
@@ -79,7 +72,6 @@ export const useTasks = (view: TaskView, query: TaskQuery = {}) =>
     placeholderData: keepPreviousData,
   });
 
-/** Per-day totals for the range; only one task is requested because just `meta.days` is used. */
 export const useCalendarDays = (query: CalendarQuery) =>
   useQuery({
     queryKey: keys.calendar(query),

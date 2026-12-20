@@ -1,5 +1,5 @@
 import { colors } from "../theme";
-import type { GroupId, TaskGroup } from "./types";
+import type { GroupId, TaskGroup } from "../interfaces/models";
 
 export const GROUPS: TaskGroup[] = [
   {

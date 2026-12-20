@@ -4,18 +4,16 @@ import { StyleSheet, View } from "react-native";
 
 import { deviceTimezone } from "../api/config";
 import { errorMessage, fieldErrors, toApiError } from "../api/errors";
-import type { ProfileChanges } from "../api/services/user";
-import type { UploadImage } from "../api/upload";
+import type { ProfileChanges } from "../interfaces/user";
 import {
   AppText,
   Avatar,
   ErrorState,
   Loading,
-  PressableScale,
 } from "../components/ui";
 import { InputCard, PasswordInput } from "../components/forms";
 import { FormLayout, Header, Screen } from "../components/layout";
-import type { User } from "../data/types";
+import type { User } from "../interfaces/models";
 import { useSaveProfile } from "../query/useActions";
 import { useMe } from "../query/useData";
 import { showToast } from "../store/toast";
@@ -46,11 +44,8 @@ function ProfileForm({ user }: { user: User }) {
   const [email, setEmail] = useState(user.email);
   const [role, setRole] = useState(user.role ?? "");
   const [password, setPassword] = useState("");
-  const [avatar, setAvatar] = useState<UploadImage | null>();
   const [submitted, setSubmitted] = useState(false);
 
-  const shownAvatar =
-    avatar === undefined ? user.avatar : (avatar?.uri ?? null);
   const emailChanged = email.trim().toLowerCase() !== user.email.toLowerCase();
   const local = {
     name: nameError(name),
@@ -82,7 +77,7 @@ function ProfileForm({ user }: { user: User }) {
 
     once(async () => {
       try {
-        await save.mutateAsync({ changes, avatar });
+        await save.mutateAsync({ changes });
         showToast("Profile updated", "success");
         router.back();
       } catch {
@@ -99,24 +94,7 @@ function ProfileForm({ user }: { user: User }) {
       onSubmit={submit}
     >
       <View style={styles.photo}>
-        <Avatar profile={{ name, avatar: shownAvatar }} size={96} />
-        <View style={styles.actions}>
-          <PressableScale style={styles.change}>
-            <AppText size={11} color={colors.primary}>
-              Change Photo
-            </AppText>
-          </PressableScale>
-          {!!shownAvatar && (
-            <PressableScale
-              style={styles.change}
-              onPress={() => setAvatar(user.avatar ? null : undefined)}
-            >
-              <AppText size={11} color={colors.danger}>
-                Remove
-              </AppText>
-            </PressableScale>
-          )}
-        </View>
+        <Avatar profile={{ name }} size={96} />
       </View>
       <InputCard
         label="Full Name"
@@ -170,13 +148,4 @@ function ProfileForm({ user }: { user: User }) {
 
 const styles = StyleSheet.create({
   photo: { alignItems: "center", gap: s(12) },
-  actions: { flexDirection: "row", gap: s(10) },
-  change: {
-    height: s(31),
-    paddingHorizontal: s(20),
-    borderRadius: s(9),
-    backgroundColor: colors.primarySoft,
-    alignItems: "center",
-    justifyContent: "center",
-  },
 });

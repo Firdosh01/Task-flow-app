@@ -1,4 +1,4 @@
-import type { Dashboard } from '../../data/types';
+import type { Dashboard } from '../../interfaces/models';
 import { get } from '../client';
 import { normalizeProject } from './projects';
 import { normalizeTask } from './tasks';

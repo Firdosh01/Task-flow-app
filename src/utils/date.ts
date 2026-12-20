@@ -1,4 +1,3 @@
-/** Dates are calendar days `yyyy-mm-dd` in the device's timezone, times are 24h `HH:mm`. */
 const MONTHS = [
   "January",
   "February",
@@ -25,7 +24,6 @@ export const today = () => toISO(new Date());
 export const fromISO = (iso: string) => {
   const [y, m, d] = String(iso).split("-").map(Number);
   const date = new Date(y, m - 1, d);
-  // A missing or malformed value from the server must not crash a screen.
   return Number.isNaN(date.getTime()) ? new Date() : date;
 };
 

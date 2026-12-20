@@ -1,10 +1,6 @@
 import { isAxiosError } from "axios";
 
-export type ErrorDetail = { field: string | null; message: string };
-
-type ErrorBody = {
-  error?: { code?: string; message?: string; details?: ErrorDetail[] };
-};
+import type { ErrorBody, ErrorDetail } from "../interfaces/api";
 
 export class ApiError extends Error {
   code: string;

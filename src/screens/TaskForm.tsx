@@ -3,7 +3,6 @@ import { useState } from "react";
 import { StyleSheet, TextInput, View } from "react-native";
 
 import { errorMessage, fieldErrors } from "../api/errors";
-import type { TaskInput } from "../api/services/tasks";
 import { Icon } from "../components/Icon";
 import { InputCard, OptionGroup, SelectCard } from "../components/forms";
 import { FormLayout } from "../components/layout";
@@ -22,12 +21,13 @@ import {
   STATUS,
 } from "../components/ui";
 import { PRIORITY_OPTIONS } from "../data/options";
-import type { Priority, Subtask, Task, TaskStatus } from "../data/types";
+import type { Priority, Subtask, Task, TaskStatus } from "../interfaces/models";
+import type { TaskInput } from "../interfaces/task";
 import { useSaveTask } from "../query/useActions";
 import { useProject, useProjects } from "../query/useData";
 import { colors, fonts, noOutline, s } from "../theme";
 import { formatLong, formatTime, today } from "../utils/date";
-import { useSubmitLock } from '../utils/hooks';
+import { useSubmitLock } from "../utils/hooks";
 
 type Picker = "project" | "status" | "start" | "date" | "time" | null;
 
@@ -48,7 +48,6 @@ export function TaskForm({
   const router = useRouter();
   const save = useSaveTask();
   const once = useSubmitLock();
-  // What editing started from, so only the fields the user changed are sent.
   const [original] = useState(task);
 
   const [chosenProject, setProject] = useState(
@@ -62,7 +61,6 @@ export function TaskForm({
   const [startDate, setStartDate] = useState(original?.startDate ?? null);
   const [date, setDate] = useState(() => original?.dueDate ?? today());
   const [time, setTime] = useState(original?.dueTime ?? "10:00");
-  /** Stays undefined until picked, so a new task's status can follow its checklist. */
   const [status, setStatus] = useState<TaskStatus | undefined>(
     original?.status,
   );

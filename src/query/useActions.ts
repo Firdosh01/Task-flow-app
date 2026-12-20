@@ -9,12 +9,12 @@ import * as authApi from "../api/services/auth";
 import * as projectsApi from "../api/services/projects";
 import * as tasksApi from "../api/services/tasks";
 import * as userApi from "../api/services/user";
-import type { UploadImage } from "../api/upload";
 import { useAuth } from "../auth/AuthProvider";
-import type { Priority, Project, Task, TaskStatus } from "../data/types";
+import type { Priority, Project, Task, TaskStatus } from "../interfaces/models";
+import type { ProjectInput } from "../interfaces/project";
+import type { TaskInput } from "../interfaces/task";
+import type { ProfileChanges } from "../interfaces/user";
 import { keys } from "./keys";
-
-/* Write hooks. Each one refreshes every view that the change can affect. */
 
 /**
  * Tasks feed project stats and the dashboard, so all three are refreshed together.
@@ -78,20 +78,9 @@ export const useDeleteAccount = () => {
 export const useSaveProfile = () => {
   const client = useQueryClient();
   return useMutation({
-    /** `avatar`: a new image, `null` to remove it, or `undefined` to leave it. */
-    mutationFn: async ({
-      changes,
-      avatar,
-    }: {
-      changes: userApi.ProfileChanges;
-      avatar?: UploadImage | null;
-    }) => {
+    mutationFn: async ({ changes }: { changes: ProfileChanges }) => {
       if (Object.keys(changes).length)
         client.setQueryData(keys.me, await userApi.updateMe(changes));
-      if (avatar)
-        client.setQueryData(keys.me, await userApi.uploadAvatar(avatar));
-      else if (avatar === null)
-        client.setQueryData(keys.me, await userApi.removeAvatar());
     },
     meta: { silent: true },
   });
@@ -102,32 +91,10 @@ export const useSaveProfile = () => {
 export const useSaveProject = () => {
   const client = useQueryClient();
   return useMutation({
-    /**
-     * Creates or updates, then applies the cover. The cover is a separate request, so its
-     * failure is returned rather than thrown: the project itself has already been saved.
-     */
-    mutationFn: async ({
-      id,
-      input,
-      cover,
-    }: {
-      id?: string;
-      input: projectsApi.ProjectInput;
-      cover?: UploadImage | null;
-    }) => {
-      const project = id
-        ? await projectsApi.updateProject(id, input)
-        : await projectsApi.createProject(input);
-      let coverError: unknown;
-      try {
-        if (cover) await projectsApi.uploadProjectCover(project.id, cover);
-        else if (cover === null)
-          await projectsApi.removeProjectCover(project.id);
-      } catch (error) {
-        coverError = error;
-      }
-      return { project, coverError };
-    },
+    mutationFn: async ({ id, input }: { id?: string; input: ProjectInput }) =>
+      id
+        ? projectsApi.updateProject(id, input)
+        : projectsApi.createProject(input),
     onSuccess: () => refresh(client),
     meta: { silent: true },
   });
@@ -158,16 +125,10 @@ export const useDeleteProject = () => {
 export const useSaveTask = () => {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: ({
-      id,
-      input,
-    }: {
-      id?: string;
-      input: Partial<tasksApi.TaskInput>;
-    }) =>
+    mutationFn: ({ id, input }: { id?: string; input: Partial<TaskInput> }) =>
       id
         ? tasksApi.updateTask(id, input)
-        : tasksApi.createTask(input as tasksApi.TaskInput),
+        : tasksApi.createTask(input as TaskInput),
     onSuccess: (task) => {
       client.setQueryData(keys.task(task.id), task);
       return refresh(client);
@@ -210,12 +171,10 @@ function apply(id: string, change: TaskChange): Promise<Task> {
   }
 }
 
-/** Single-field and checklist updates from Task Details. */
 export const useTaskChange = (id: string) => {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (change: TaskChange) => apply(id, change),
-    // Quick taps run one after another, which avoids edit conflicts on the server.
     scope: { id: `task-${id}` },
     onSuccess: async (task) => {
       await client.cancelQueries({ queryKey: keys.task(id) });

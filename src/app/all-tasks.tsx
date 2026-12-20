@@ -3,14 +3,14 @@ import { useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type { TaskQuery, TaskSort, TaskView } from '../api/services/tasks';
+import type { TaskQuery, TaskSort, TaskView } from '../interfaces/task';
 import { Icon } from '../components/Icon';
 import { FilterChips, OptionGroup, SearchField, SelectCard } from '../components/forms';
 import { Header, Screen } from '../components/layout';
 import { DateSheet, Sheet } from '../components/sheets';
 import { AppText, Button, EmptyState, Enter, ErrorState, Loading, LoadMore, PressableScale, TaskCard } from '../components/ui';
 import { PRIORITY_OPTIONS, STATUS_OPTIONS } from '../data/options';
-import type { Priority, TaskStatus } from '../data/types';
+import type { Priority, TaskStatus } from '../interfaces/models';
 import { useTasks } from '../query/useData';
 import { colors, layout, s } from '../theme';
 import { formatLong, today } from '../utils/date';
